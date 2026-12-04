@@ -1,0 +1,29 @@
+# FVM Version Cache
+.fvm/
+
+# Flutter/Dart tool state
+.dart_tool/
+.flutter-plugins
+.flutter-plugins-dependencies
+.packages
+.metadata
+build/
+
+# IDE
+.idea/
+*.iml
+.vscode/
+
+# Android / iOS local config (podem conter caminhos locais)
+android/local.properties
+android/.gradle/
+android/app/release/
+ios/Flutter/ephemeral/
+
+# Nunca commitar segredos
+.env
+*.env
+android/key.properties
+*.jks
+*.keystore
+*.p12
