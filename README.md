@@ -4,6 +4,33 @@ Aplicativo Flutter (**Vitron**) de conversação por voz e texto com IA (pt-BR).
 O backend processa a pergunta com LLM e sintetiza a resposta via Piper TTS,
 retornando texto + MP3 em Base64 para reprodução imediata no aparelho.
 
+## Setup para outro desenvolvedor (clone e uso)
+
+Sim — basta clonar e rodar. Não há segredos no repositório:
+
+```sh
+# 1. Clonar
+git clone https://github.com/Gabriel-rossbach/Vitron.git
+cd Vitron
+
+# 2. Instalar FVM e o Flutter fixado no projeto (.fvmrc = stable)
+#    (https://fvm.app) depois:
+fvm install
+
+# 3. Baixar dependências e rodar em um dispositivo/emulador conectado
+fvm flutter pub get
+fvm flutter run
+```
+
+Na primeira abertura o app mostra a **tela de login do token** (`VOICE_API_TOKEN`),
+que é validado contra a API e salvo em cache local (SharedPreferences) — cada
+pessoa informa o token uma vez no próprio aparelho. A URL da API já tem default
+em `lib/config/app_config.dart` (`https://voz.163-176-170-134.sslip.io`).
+
+Requisitos: Android SDK instalado (compileSdk 37) e um dispositivo Android
+conectado (USB/depuração) ou emulador. Permissão de microfone é pedida em
+tempo de execução para a entrada por voz.
+
 ## Executar (FVM)
 
 Basta rodar — na primeira abertura o app mostra a **tela de login do token**,
