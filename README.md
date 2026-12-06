@@ -22,10 +22,11 @@ fvm flutter pub get
 fvm flutter run
 ```
 
-Na primeira abertura o app mostra a **tela de login do token** (`VOICE_API_TOKEN`),
-que é validado contra a API e salvo em cache local (SharedPreferences) — cada
-pessoa informa o token uma vez no próprio aparelho. A URL da API já tem default
-em `lib/config/app_config.dart` (`https://voz.163-176-170-134.sslip.io`).
+Na primeira abertura o app pede o **token estático da API** (`X-Voice-Token`,
+salvo em cache local via SharedPreferences) e depois o **login de sessão**
+(ID + senha → `POST /api/login`), cujo JWT fica salvo com segurança em
+`flutter_secure_storage`. A URL da API já tem default em
+`lib/config/app_config.dart` (`https://voz.163-176-170-134.sslip.io`).
 
 Requisitos: Android SDK instalado (compileSdk 37) e um dispositivo Android
 conectado (USB/depuração) ou emulador. Permissão de microfone é pedida em
@@ -62,14 +63,27 @@ lib/
 └── screens/voice_chat_screen.dart     # Chat, controles de áudio e entrada por voz/texto
 ```
 
-## API (Authorization: Bearer \<VOICE_API_TOKEN\>)
+## API (autenticação dupla)
+
+Todas as rotas protegidas exigem **os dois** cabeçalhos:
+
+```
+X-Voice-Token: <VOICE_API_TOKEN>      # token estático do cliente
+Authorization: Bearer <JWT>           # sessão de 2h obtida em /api/login
+```
 
 | Endpoint | Uso |
 |---|---|
 | `GET /api/health` | Health check (público) |
+| `POST /api/login` | Login `{id, senha}` → `{token, tokenType, expiresIn, userId}` (só `X-Voice-Token`) |
+| `POST /api/enviar` | Envio autenticado `{mensagem}` → 201 `{id, userId, status, createdAt}` |
 | `POST /api/voice/wake` | Pré-aquece GPU T4 (fire-and-forget no initState) |
 | `GET /api/voice/status` | Indicador de status (Modo Rápido / GPU Ativa) |
 | `POST /api/voice/chat` | Envia `{texto, deviceId}`, recebe `{texto, audioBase64, mimeType}` |
+
+**Tratamento de 401:** qualquer 401 (exceto no próprio `/api/login`) limpa o
+JWT salvo e redireciona imediatamente para a tela de login (interceptor Dio +
+callback `onSessionExpired`).
 
 ## Regras de UX/concorrência implementadas
 

@@ -1,11 +1,10 @@
 import 'package:flutter/material.dart';
 
-import '../config/app_config.dart';
-import '../services/voice_ai_service.dart';
-
-/// Tela de login: o usuário informa o token de API uma única vez.
-/// O token é validado contra `GET /api/voice/status` (401 = inválido) e
-/// depois salvo em cache via [onTokenSalvo].
+/// Tela inicial para configurar o token estático da API (`X-Voice-Token`).
+///
+/// O token é salvo em cache local via [onTokenSalvo]. A validação real acontece
+/// no login (id + senha): o backend responde 401 com a mensagem adequada caso o
+/// `X-Voice-Token` esteja ausente/inválido.
 class TokenLoginScreen extends StatefulWidget {
   final Future<void> Function(String token) onTokenSalvo;
 
@@ -38,25 +37,6 @@ class _TokenLoginScreenState extends State<TokenLoginScreen> {
       _isLoading = true;
       _erro = null;
     });
-
-    // Valida o token no backend antes de salvar (401 = token inválido).
-    // Falha de rede não invalida: o app pode ser usado offline depois.
-    final verificador = VoiceAiService(
-      baseUrl: AppConfig.apiUrl,
-      apiToken: token,
-    );
-    final valido = await verificador.tokenValido();
-    verificador.dispose();
-
-    if (!valido) {
-      if (mounted) {
-        setState(() {
-          _isLoading = false;
-          _erro = 'Token de autenticação inválido.';
-        });
-      }
-      return;
-    }
 
     await widget.onTokenSalvo(token);
     if (mounted) setState(() => _isLoading = false);

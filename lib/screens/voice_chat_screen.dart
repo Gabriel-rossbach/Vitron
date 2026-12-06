@@ -12,9 +12,9 @@ import '../services/voice_ai_service.dart';
 
 class VoiceChatScreen extends StatefulWidget {
   final VoiceAiService service;
-  final Future<void> Function()? onTrocarToken;
+  final Future<void> Function()? onSair;
 
-  const VoiceChatScreen({super.key, required this.service, this.onTrocarToken});
+  const VoiceChatScreen({super.key, required this.service, this.onSair});
 
   @override
   State<VoiceChatScreen> createState() => _VoiceChatScreenState();
@@ -215,14 +215,14 @@ class _VoiceChatScreenState extends State<VoiceChatScreen> {
     _cancelToken?.cancel('Cancelado pelo usuário');
   }
 
-  Future<void> _confirmarTrocaToken() async {
+  Future<void> _confirmarSaida() async {
     final confirmar = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('Trocar token?'),
+        title: const Text('Sair da conta?'),
         content: const Text(
-          'O token salvo neste dispositivo será apagado e será necessário '
-          'informá-lo novamente.',
+          'A sessão salva neste dispositivo será apagada e será necessário '
+          'entrar novamente com ID e senha.',
         ),
         actions: [
           TextButton(
@@ -231,13 +231,13 @@ class _VoiceChatScreenState extends State<VoiceChatScreen> {
           ),
           FilledButton(
             onPressed: () => Navigator.of(context).pop(true),
-            child: const Text('Trocar'),
+            child: const Text('Sair'),
           ),
         ],
       ),
     );
-    if (confirmar == true && widget.onTrocarToken != null) {
-      await widget.onTrocarToken!();
+    if (confirmar == true && widget.onSair != null) {
+      await widget.onSair!();
     }
   }
 
@@ -274,11 +274,11 @@ class _VoiceChatScreenState extends State<VoiceChatScreen> {
               tooltip: 'Parar áudio',
               onPressed: _service.pararAudio,
             ),
-          if (widget.onTrocarToken != null)
+          if (widget.onSair != null)
             IconButton(
               icon: const Icon(Icons.logout),
-              tooltip: 'Trocar token de API',
-              onPressed: _confirmarTrocaToken,
+              tooltip: 'Sair da conta',
+              onPressed: _confirmarSaida,
             ),
         ],
       ),
